@@ -164,6 +164,26 @@ details .body{padding:0 0 16px}
 .legs .plist .chip{display:inline-block;width:auto;padding:7px 14px;grid-template-columns:none}
 .legs .plist .chip{border:1px solid var(--line);background:#fff;border-radius:999px;margin-right:0}
 .legs .plist .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.sheet{position:fixed;inset:0;z-index:3000;display:none}
+.sheet.on{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(15,20,28,.45)}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;max-height:92svh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .hd2{position:sticky;top:0;background:#fff;padding:14px 0 10px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line);z-index:2}
+.sheet .hd2 h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.4px;flex:1}
+.sheet .hd2 h3 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.sheet .x{border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+.sheet h5{font-size:15px;font-weight:800;margin:20px 0 6px}
+.mtable{width:100%;border-collapse:collapse;font-size:14.5px}
+.mtable td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.mtable td.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;padding-left:12px}
+.none{display:inline-block;font-size:13px;color:var(--mute);background:var(--soft);border-radius:8px;padding:6px 10px}
+.srcl{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.lnks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lnks a,.lnks span{border-radius:10px;padding:11px 8px;font-size:14px;font-weight:700;text-align:center;background:var(--soft);color:var(--ink)}
+.lnks a.dk{background:var(--ink);color:#fff}
+.lnks span{color:var(--mute);font-weight:500}
+.more{display:block;width:100%;margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-size:14px;font-weight:700;cursor:pointer}
 .tabhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
 .tabhead h2{margin:0}
 .mapall{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
@@ -368,6 +388,7 @@ details .body{padding:0 0 16px}
 
 </main>
 
+<div class="sheet" id="sheet" aria-hidden="true"><div class="bg" data-close="1"></div><div class="pn" role="dialog" aria-modal="true" id="sheetPn"></div></div>
 <nav aria-label="메뉴"><div class="in" id="nav">
   <button data-t="plan" class="on"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>일정</button>
   <button data-t="map"><svg viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>지도</button>
@@ -577,6 +598,28 @@ var FOOD = [
   i:[['영업','9:00–18:00 (카페 마지막 주문 17:30)'],['위치','오르골당 맞은편 · 사카이마치 거리 끝']]}
 ];
 
+var MENU = {
+ '스아게+ 본점':{src:'현지 매체 (2026.11)', items:[['바삭 사쿠라히메 닭과 채소 카레','1,650'],['해바라기밭 포크 카쿠니 카레','1,750'],['숯불 징기스칸 카레','1,800'],['굴과 바위김 카레','1,800']], note:'맵기·밥 양은 주문할 때 선택'},
+ '라멘 신겐 남6조점':{src:'현지 매체 (2026) · 출처마다 가격 차이 있음', items:[['라멘 6종 (신슈 코쿠미소, 토사 아삿사리 시오, 에치고 매운 미소 등)','950–1,050'],['카쿠니 차슈멘','1,350–1,450'],['교자 6개','500'],['볶음밥','500']]},
+ '에비소바 이치겐 총본점':{src:'현지 매체 (2026.11, 공항점 기준)', items:[['소노마마 에비시오','1,200']], note:'국물 3종(에비시오·에비미소·에비쇼유) × 진하기(소노마마·아지와이) × 면(굵은면·얇은면) 조합. 나머지 가격은 공식 정보 없음'},
+ '징기스칸 다루마 본점':{src:'현지 매체 (2026)', items:[['징기스칸 1인분','1,280']], note:'추가 고기·밥·음료 가격은 공식 정보 없음'},
+ '니조시장 오이소':{src:'현지 매체 (2026)', items:[['오이소동','1,980–2,480'],['성게 포함 덮밥','2,680–3,480 (시세)'],['생 참치 나카오치동 (점심 한정)','1,480']]},
+ '돈부리차야 니조시장점':{src:'', items:[], note:'평균 예산 약 2,000엔 (그루나비)'},
+ '우오야 간넨':{src:'현지 매체', items:[['6색동','2,280']]},
+ '유키지루시 파라 본점':{src:'가게 등록 메뉴 (그루나비) · 파르페는 현지 매체 (2026)', items:[['스노 로열 생초콜릿 파르페','1,280'],['프리미엄 팬케이크','1,300 (음료 세트 1,600)'],['꿀과 과일 팬케이크','1,700 (세트 2,000)'],['딸기우유와 푸딩 팬케이크','1,700 (세트 2,000)'],['캐러멜 바나나 초코 팬케이크','1,700 (세트 2,000)']]},
+ '와카도리지다이 나루토 본점':{src:'현지 매체 (2022) · 현재 가격은 더 올랐을 수 있음', items:[['영계 반마리 튀김','980'],['잔기동 (닭튀김 덮밥)','810']], note:'초밥·해산물 덮밥·볶음밥 등 100가지 넘는 메뉴'},
+ '우오마사':{src:'현지 매체', items:[['우오마사 니기리 (도빙무시 포함)','4,500'],['우오마사 구이','1,000']]},
+ '오타루 마사스시 본점':{src:'가게 등록 메뉴 (SAVOR JAPAN)', home:'https://masazushi.co.jp/', items:[['匠 니기리 12관','6,380'],['茜 니기리 10관','3,850'],['萩 니기리 7관','3,850'],['마사스시 세트 (니기리 8관 + 이카소멘)','6,380'],['해산물 2단 박스','3,850'],['성게·연어알 덮밥','4,400'],['연어알 덮밥','3,300'],['해산물 지라시','2,200'],['이카소멘 (특제 소스)','1,540'],['사시미 7종 모둠','2,200'],['게 된장국','660'],['자완무시','550'],['한 점씩: 대도로','880'],['한 점씩: 바훈 성게 (자연산)','1,210'],['한 점씩: 큰 보탄새우','2,200'],['한 점씩: 연어알 듬뿍','860']], note:'코스는 11,000–18,700엔'},
+ '타키나미 식당':{src:'가게 등록 메뉴 (그루나비, 세금 포함)', items:[['원조 와가마마동 (재료 골라 만들기)','1,980~'],['와가마마동 3품 보통','2,200'],['타키나미동','2,750'],['연어알 듬뿍 덮밥','2,420'],['연어·연어알 덮밥','2,200'],['게·생성게 덮밥','3,300–5,500'],['오타루동','1,650'],['참치 듬뿍 덮밥','1,980'],['큰 시마홋케 구이 정식','1,430'],['사시미 모둠 정식','1,650'],['게 된장국','550']], note:'최근 기사(2026.11)에는 와가마마동 3품 2,750–2,970엔으로 나와요. 현장 가격 확인'},
+ '아지도코로 타케다':{src:'', items:[], note:'대표 메뉴: 생성게·연어알 덮밥, 삼색동(성게·게·가리비), 연어 오야코동, 사시미 6종 세트, 홋케 구이 · 예산 1,000엔~'},
+ '오타루 맥주 창고 No.1':{src:'', home:'https://otarubeer.com/', items:[['프로스트 데이 2시간 무제한 (목·토)','2,600']], note:'정규 맥주: 필스너, 둥켈, 바이스 · 크리스마스 무렵 겨울 한정 둥켈복 · 2일차(목)가 프로스트 데이예요. 그 외 가격은 공식 정보 없음'},
+ '회전초밥 톳피 운하길점':{src:'현지 매체 · 핫페퍼', items:[['접시','153~'],['참다랑어 중토로','605'],['통붕장어','528']]},
+ '가마에이 공장 직매점':{src:'관광 매체', items:[['판로루','248']]},
+ '기타이치 홀':{src:'현지 매체 (2026.05)', items:[['해산물 덮밥','2,180'],['미니 덮밥 3종 세트','1,890'],['기타이치 특제 로열 밀크티','680'],['특제 시폰 케이크','600'],['와인 푸딩 (자주 품절)','430']]},
+ '롯카테이 오타루운하점':{src:'', items:[]},
+ '르타오 본점':{src:'관광 매체', items:[['더블 프로마주 (12cm, 포장)','2,268']], note:'2층 카페 메뉴·가격은 공식 정보 없음'}
+};
+
 var SHOP = [
  {kind:'문구', q:'大丸藤井セントラル', n:'다이마루 후지 센트럴', jp:'大丸藤井セントラル', lat:43.0589677, lng:141.3536966,
   d:'홋카이도에서 가장 큰 문구점. 층마다 노트, 펜, 마스킹테이프, 그림 도구가 가득해요.',
@@ -657,11 +700,11 @@ window.addEventListener('scroll',function(){
 
 /* ---------- cards ---------- */
 function card(x,warn){
-  return '<div class="place"><div class="top"><span class="kind">'+esc(x.kind)+'</span>'+(x.sp?'<span class="spot">'+esc(spotName(x.a,x.sp))+'</span>':'')+(x.warn?'<span class="warnk">'+esc(x.warn)+'</span>':'')+'</div>'+
+  return '<div class="place"'+(MENU[x.n]?' data-detail="'+esc(x.n)+'" style="cursor:pointer"':'')+'><div class="top"><span class="kind">'+esc(x.kind)+'</span>'+(x.sp?'<span class="spot">'+esc(spotName(x.a,x.sp))+'</span>':'')+(x.warn?'<span class="warnk">'+esc(x.warn)+'</span>':'')+'</div>'+
     '<h4>'+esc(x.n)+'</h4><div class="jp">'+esc(x.jp)+'</div><p class="desc">'+esc(x.d)+'</p>'+
     '<div class="must">'+x.must.map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div>'+
     '<dl class="info">'+x.i.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>'+
-    '<div class="acts"><a class="l" href="'+gq(x.q)+'" target="_blank" rel="noopener">지도</a><a href="'+gto(x.q)+'" target="_blank" rel="noopener">여기까지 길찾기</a></div></div>';
+    '<div class="acts"><a class="l" href="'+gq(x.q)+'" target="_blank" rel="noopener">지도</a><a href="'+gto(x.q)+'" target="_blank" rel="noopener">여기까지 길찾기</a></div>'+(MENU[x.n]?'<button type="button" class="more" data-detail="'+esc(x.n)+'">메뉴 · 가격 · 사진 보기</button>':'')+'</div>';
 }
 var foodState={a:'sapporo', sp:'all'};
 function foodList(){ return FOOD.filter(function(x){return x.a===foodState.a && (foodState.sp==='all'||x.sp===foodState.sp);}); }
@@ -684,7 +727,7 @@ document.getElementById('shopList').innerHTML=SHOP.map(card).join('');
 var map, legLayers={}, placeMarkers={}, markerLayer, selLeg=null, filter='d1', locMarker;
 var FILTERS=[['all','전체'],['d1','1일차'],['d2','2일차 오타루'],['d3','3일차'],['d4','4일차'],['food','맛집'],['shop','쇼핑']];
 function icon(html,cls,bg){return L.divIcon({className:'',html:'<div class="mk '+(cls||'')+'" style="background:'+bg+'">'+html+'</div>',iconSize:null,iconAnchor:cls==='s'?[8,8]:(cls==='h'?[14,14]:[13,13])});}
-function placePopup(name,q){return '<div class="pp"><b>'+esc(name)+'</b><div class="bt" style="margin-top:8px"><a href="'+gto(q)+'" target="_blank" rel="noopener">여기까지 길찾기</a><a class="l" href="'+gq(q)+'" target="_blank" rel="noopener">Google 지도</a></div></div>';}
+function placePopup(name,q){return '<div class="pp"><b>'+esc(name)+'</b><div class="bt" style="margin-top:8px"><a href="'+gto(q)+'" target="_blank" rel="noopener">여기까지 길찾기</a><a class="l" href="'+gq(q)+'" target="_blank" rel="noopener">Google 지도</a>'+(MENU[name]?'<a class="l" href="#" data-detail="'+esc(name)+'">메뉴·가격</a>':'')+'</div></div>';}
 function legPopup(id){
   var L0=LEGS[id], p=legParts(id);
   return '<div class="pp"><b>'+esc(legName(id))+'</b><div class="t">'+(L0.w?'도보 <strong>'+esc(L0.w)+'</strong>':'')+(L0.c?' · 차 '+esc(L0.c):'')+(L0.x?'<br><span class="small">'+esc(L0.x)+'</span>':'')+'</div>'+
@@ -809,6 +852,41 @@ function locate(){
     map.setView(ll,16);
   },function(){ btn.style.opacity=1; document.getElementById('legHint').textContent='위치 권한을 허용하면 현재 위치가 표시돼요.'; },{enableHighAccuracy:true,timeout:10000});
 }
+/* ---------- 맛집 상세 ---------- */
+function openDetail(n){
+  var x=FOOD.filter(function(f){return f.n===n;})[0]; if(!x) return;
+  var m=MENU[n]||{items:[]};
+  var html='<div class="hd2"><h3>'+esc(x.n)+'<small>'+esc(x.jp)+' · '+esc(x.kind)+' · '+esc(spotName(x.a,x.sp))+'</small></h3><button class="x" type="button" data-close="1" aria-label="닫기">×</button></div>'+
+    '<p class="desc">'+esc(x.d)+'</p>'+
+    '<dl class="info">'+x.i.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>'+
+    '<h5>메뉴 · 가격 (엔)</h5>'+
+    (m.items.length? '<table class="mtable">'+m.items.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td class="p">'+esc(r[1])+'</td></tr>';}).join('')+'</table>' : '<span class="none">공식 정보 없음</span>')+
+    (m.note?'<p class="srcl" style="color:var(--sub)">'+esc(m.note)+'</p>':'')+
+    (m.src?'<p class="srcl">출처: '+esc(m.src)+' · 현장 가격과 다를 수 있음</p>':'')+
+    '<h5>사진 · 링크</h5>'+
+    '<div class="lnks"><a class="dk" href="'+gq(x.q)+'" target="_blank" rel="noopener">사진 보기 (Google 지도)</a>'+
+    (m.home?'<a href="'+m.home+'" target="_blank" rel="noopener">공식 홈페이지</a>':'<span>공식 홈페이지: 공식 정보 없음</span>')+
+    '<a href="'+gto(x.q)+'" target="_blank" rel="noopener">여기까지 길찾기</a>'+
+    '<a href="#" data-mapone="'+esc(x.n)+'">이 페이지 지도에서 보기</a></div>'+
+    '<p class="srcl">메뉴 사진은 Google 지도 장소 페이지의 사진·메뉴 탭에서 볼 수 있어요.</p>';
+  document.getElementById('sheetPn').innerHTML=html;
+  document.getElementById('sheetPn').scrollTop=0;
+  var sh=document.getElementById('sheet'); sh.classList.add('on'); sh.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  try{ history.pushState({sheet:1},''); }catch(e){}
+}
+function closeDetail(fromPop){
+  var sh=document.getElementById('sheet'); if(!sh.classList.contains('on')) return;
+  sh.classList.remove('on'); sh.setAttribute('aria-hidden','true'); document.body.style.overflow='';
+  if(!fromPop){ try{ if(history.state&&history.state.sheet) history.back(); }catch(e){} }
+}
+window.addEventListener('popstate',function(){ closeDetail(true); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDetail(); });
+document.addEventListener('click',function(e){
+  var d=e.target.closest('[data-detail]'); if(d){ var a=e.target.closest('a,button'); if(a && !a.hasAttribute('data-detail')) return; e.preventDefault(); openDetail(d.dataset.detail); return; }
+  if(e.target.closest('[data-close]')){ closeDetail(); return; }
+  var mo=e.target.closest('[data-mapone]'); if(mo){ e.preventDefault(); var x=FOOD.filter(function(f){return f.n===mo.dataset.mapone;})[0]; closeDetail(); foodState={a:x.a,sp:x.sp}; renderFood(); showTab('map'); setFilter('food'); setTimeout(function(){ var mk=placeMarkers[x.n]; if(mk){ map.setView(mk.getLatLng(),17,{animate:false}); mk.openPopup(); } },50); }
+});
 </script>
 </body>
 </html>
